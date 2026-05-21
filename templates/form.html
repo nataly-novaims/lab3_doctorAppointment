@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Dr. John Doe - Medical Appointment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-5">
+    <h2>Dr. John Doe - Medical Appointment</h2>
+    <form method="POST" action="/submit">
+        <div class="mb-3">
+            <label for="name" class="form-label">Name:</label>
+            <input type="text" class="form-control" id="name" name="name" required>
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label">Email:</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+        </div>
+        <div class="mb-3">
+            <label for="date" class="form-label">Date:</label>
+            <input type="date" class="form-control" id="date" name="date" required>
+        </div>
+        <div class="mb-3">
+            <label for="time" class="form-label">Time:</label>
+            <select class="form-select" id="time" name="time" required></select>
+
+        </div>
+        <button type="submit" class="btn btn-primary">Schedule</button>
+
+    </form>
+    <br>
+    <a href="/list">View Appointments</a>
+
+    <script>
+    window.addEventListener('DOMContentLoaded', () => {
+        // 1. modify date input to prevent past dates
+        const dateInput = document.getElementById('date');
+        const now = new Date();
+        
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const todayString = `${year}-${month}-${day}`;
+        
+        dateInput.min = todayString;
+        dateInput.value = todayString;
+
+        // 2. generate time slots based on selected date and current time
+        const timeSelect = document.getElementById('time');
+        
+        // Function that generates time intervals
+        function generateTimeSlots() {
+            timeSelect.innerHTML = ''; // Clear the list
+            
+            //  Add a default option prompting the user to select a time
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'Choose time...';
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            timeSelect.appendChild(defaultOption);
+
+            // Determine the current time, if the selected date is today
+            const isToday = dateInput.value === todayString;
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+
+            // Loop from 9 AM to 6 PM
+            for (let hour = 9; hour <= 18; hour++) {
+                // For each hour, check both halves: 00 minutes and 30 minutes
+                const minutesOptions = [0, 30];
+                
+                for (let min of minutesOptions) {
+                    // At 6:00 PM, the appointment ends, so we don't add 6:30
+                    if (hour === 18 && min > 0) break;
+
+                    // If today is selected, skip slots that have already passed
+                    if (isToday) {
+                        if (hour < currentHour) continue;
+                        if (hour === currentHour && min <= currentMinute) continue;
+                    }
+
+                    // Format the time in a nice way (e.g., "09:30")
+                    const hStr = String(hour).padStart(2, '0');
+                    const mStr = String(min).padStart(2, '0');
+                    const timeValue = `${hStr}:${mStr}`;
+
+                    // Add the time to the list
+                    const option = document.createElement('option');
+                    option.value = timeValue;
+                    option.textContent = timeValue;
+                    timeSelect.appendChild(option);
+                }
+            }
+        }
+
+        // Generate the initial time slots when the page loads
+        generateTimeSlots();
+
+        // If the user changes the date (e.g., to tomorrow),
+        // the time list will update and show all morning hours again!
+        dateInput.addEventListener('change', generateTimeSlots);
+    });
+</script>
+
+    
+</body>
+</html>
