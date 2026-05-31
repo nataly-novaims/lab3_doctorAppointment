@@ -24,7 +24,16 @@
         <div class="mb-3">
             <label for="time" class="form-label">Time:</label>
             <select class="form-select" id="time" name="time" required></select>
-
+        </div>
+        <div class="mb-3">
+            <label for="speciality" class="form-label">Speciality:</label>
+            <select class="form-select" id="speciality" name="speciality" required>
+                <option value="" disabled selected>Choose speciality...</option>
+                <option value="General Dentistry">General Dentistry</option>
+                <option value="Pediatrics">Orthodontics</option>
+                <option value="Dermatology">Endodontics</option>
+                <option value="Cardiology">Periodontics</option>
+            </select>
         </div>
         <button type="submit" class="btn btn-primary">Schedule</button>
 
